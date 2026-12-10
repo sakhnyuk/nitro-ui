@@ -7,7 +7,7 @@ const markdownPlugin: BundlerPluginFactory = (context, options) => ({
   load(id) {
     if (!id.endsWith('.md')) return null
     const text = readFileSync(id, 'utf8').trim()
-    const suffix = `${context.mode} ${JSON.stringify(options)}`
+    const suffix = `${context.mode} ${JSON.stringify(options)} hot=${context.hot}`
     const code = [
       `import { Platform } from 'nitro-ui-core'`,
       `export default Platform.select({ ios: ${JSON.stringify(`ios ${text} ${suffix}`)}, android: ${JSON.stringify(`android ${text} ${suffix}`)} })`,

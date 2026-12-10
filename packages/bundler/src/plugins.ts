@@ -14,6 +14,8 @@ export interface BundlerPluginContext {
   /** Undefined when the build doesn't target one platform. */
   platform: BundlePlatform | undefined
   mode: BundleMode
+  /** True for the dev server, which updates the running app through `import.meta.hot`. False for builds that run once. */
+  hot: boolean
 }
 
 /** The default export of a module listed in app.json's `bundler.plugins`. `options` is the JSON value listed with it. */
@@ -38,9 +40,9 @@ export function parsePluginEntries(json: string): PluginEntry[] {
 }
 
 /** Imports each module in app.json's `bundler.plugins` and calls its default export for this build. */
-export async function appPlugins(plugins: AppPlugins | undefined, platform: BundlePlatform | undefined, mode: BundleMode): Promise<RolldownPluginOption[]> {
+export async function appPlugins(plugins: AppPlugins | undefined, platform: BundlePlatform | undefined, mode: BundleMode, hot: boolean): Promise<RolldownPluginOption[]> {
   if (plugins === undefined) return []
-  const context: BundlerPluginContext = { root: plugins.root, platform: platform, mode: mode }
+  const context: BundlerPluginContext = { root: plugins.root, platform: platform, mode: mode, hot: hot }
   return Promise.all(plugins.entries.map(async (entry) => {
     const [specifier, options] = typeof entry === 'string' ? [entry, undefined] : entry
     const path = Bun.resolveSync(specifier, plugins.root)

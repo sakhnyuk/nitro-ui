@@ -20,6 +20,11 @@ test('an app plugin listed without options receives undefined options', async ()
   expect(code).toContain('ios plugin-message production undefined')
 })
 
+test('a build that runs once tells app plugins it has no hot updates', async () => {
+  const code = await bundledCode(['./markdownPlugin.ts'], 'ios', 'development')
+  expect(code).toContain('ios plugin-message development undefined hot=false')
+})
+
 test('NitroUI plugins run on the code an app plugin returns', async () => {
   const code = await bundledCode(['./markdownPlugin.ts'], 'android', 'development')
   expect(code).toContain('android plugin-message')

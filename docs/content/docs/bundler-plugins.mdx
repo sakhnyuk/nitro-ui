@@ -45,6 +45,7 @@ export default markdownFiles
 | `root` | The app folder. |
 | `platform` | `'ios'` or `'android'`. `undefined` for `nitro-ui bundle` without `--platform`. |
 | `mode` | `'development'` or `'production'`. |
+| `hot` | `true` for the dev server, which updates the running app as files change. `false` for Debug and Release builds and `nitro-ui test`. |
 
 Use the hooks that Rollup and Vite also support, such as `resolveId`, `load` and `transform`. A `load` hook that turns another file type into JavaScript returns `moduleType: 'js'`.
 
@@ -60,6 +61,8 @@ declare module '*.md' {
 ## Update the app when a file changes
 
 The dev server updates the app only for files it watches. Call `this.addWatchFile` with each file your plugin reads. Otherwise the app keeps the file's old contents until you restart the dev server. To pick up new files, watch their folder.
+
+Check `hot` before you generate code that only the dev server can run, such as a call to `import.meta.hot.accept`. Other builds have no running app to show an error in, so fail the build instead.
 
 ## Ship a NitroUI build of a library
 
