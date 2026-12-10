@@ -81,7 +81,8 @@ export async function buildAndroidApp(options: {
 
 /** Returns the `package/activity` component that launches the app. */
 export async function launcherActivity(adb: string, device: string, applicationId: string, root: string): Promise<string> {
-  const launcher = await deviceOutput([adb, '-s', device, 'shell', 'cmd', 'package', 'resolve-activity', '--brief', '--query-flags', '0', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-p', applicationId], root)
+  // No --query-flags: Android 9 and older reject it, and Android 10 and newer default it to 0.
+  const launcher = await deviceOutput([adb, '-s', device, 'shell', 'cmd', 'package', 'resolve-activity', '--brief', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-p', applicationId], root)
   const lines = launcher.split(/\r?\n/)
   const component = lines.at(-1)
   const componentSchema = z.string().regex(/^[A-Za-z0-9_.$]+\/[A-Za-z0-9_.$]+$/)
