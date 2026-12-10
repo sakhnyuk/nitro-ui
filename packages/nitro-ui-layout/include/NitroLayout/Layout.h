@@ -52,6 +52,9 @@ typedef void (*NLFrameCallback)(void* context, float x, float y, float width, fl
 
 // A native view owns its node. Parent and sibling links are non-owning.
 NLNodeRef NLCreate(float pixelsPerPoint);
+// Unlike the other calls, NLDestroy can run on any thread: NitroUI destroys a node when its owning view is released,
+// for example on fbjni's destructor thread on Android, while the main thread lays out other nodes. NitroUI makes no
+// further call for the node, but the node can still have a parent and children.
 void NLDestroy(NLNodeRef node);
 void NLSetScale(NLNodeRef node, float pixelsPerPoint);
 void NLSetMeasureCallback(NLNodeRef node, void* context, NLMeasureCallback callback);
