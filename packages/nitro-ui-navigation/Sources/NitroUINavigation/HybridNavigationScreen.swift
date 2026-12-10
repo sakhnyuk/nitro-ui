@@ -115,19 +115,38 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
       guard let rgba = UInt32(exactly: headerTintColor) else {
         throw RuntimeError("Invalid header tint color.")
       }
-      let color = UIColor(rgba: rgba)
-      let appearance = UINavigationBarAppearance()
-      appearance.titleTextAttributes = [.foregroundColor: color]
-      appearance.largeTitleTextAttributes = [.foregroundColor: color]
-      headerTint = color
-      controller.navigationItem.standardAppearance = appearance
+      headerTint = UIColor(rgba: rgba)
     } else {
       headerTint = nil
-      controller.navigationItem.standardAppearance = nil
     }
+    applyTitleColor(headerTint, to: controller.navigationItem)
     // The stack or split that shows the screen tints the back button for it.
     (parentReference as? HybridNavigationStack)?.headerTintChanged(in: controller)
     (parentReference as? HybridNavigationSplit)?.headerTintChanged(in: controller)
+  }
+
+  /// Colors the title and keeps the system bar: transparent at the scroll edge, the default background elsewhere.
+  /// `nil` gives the bar back its own appearances.
+  private func applyTitleColor(_ color: UIColor?, to item: UINavigationItem) {
+    guard let color else {
+      item.standardAppearance = nil
+      item.compactAppearance = nil
+      item.scrollEdgeAppearance = nil
+      item.compactScrollEdgeAppearance = nil
+      return
+    }
+    // Without a scroll edge appearance of its own, the item shows its standard appearance's background at the scroll edge too.
+    let standard = UINavigationBarAppearance()
+    let scrollEdge = UINavigationBarAppearance()
+    scrollEdge.configureWithTransparentBackground()
+    for appearance in [standard, scrollEdge] {
+      appearance.titleTextAttributes = [.foregroundColor: color]
+      appearance.largeTitleTextAttributes = [.foregroundColor: color]
+    }
+    item.standardAppearance = standard
+    item.compactAppearance = standard
+    item.scrollEdgeAppearance = scrollEdge
+    item.compactScrollEdgeAppearance = scrollEdge
   }
 
   /// The sheet's heights, where an empty list means the system's default, like no list.
